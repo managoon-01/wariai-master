@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>倍の計算マスター（小学4年算数・割合）</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    html, body {
+      height: 100dvh;
+      width: 100vw;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      background-color: #ECFAF8;
+      background-image: radial-gradient(#C4ECE6 1.6px, transparent 1.6px);
+      background-size: 22px 22px;
+      color: #16333A;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 画面自動フィット用ラッパー（あらゆる端末でスクロールなし＆大きく表示） */
+    #app-viewport {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #app-stage {
+      width: 1160px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* 方眼紙背景（左パネルのメイン表示用） */
+    .grid-paper {
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(0, 163, 175, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 163, 175, 0.13) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* 立体感のあるコースカード（3Dタイル風） */
+    .course-card {
+      position: relative;
+      transition: transform 0.13s ease, box-shadow 0.13s ease, filter 0.13s ease;
+      box-shadow: 0 6px 16px rgba(0, 115, 128, 0.11), 0 2px 4px rgba(15, 23, 42, 0.06);
+    }
+    .course-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(0, 115, 128, 0.17), 0 3px 6px rgba(15, 23, 42, 0.08);
+    }
+    .course-card:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 6px rgba(0, 115, 128, 0.12);
+    }
+
+    /* コース左帯のぷっくりハイライト */
+    .course-band-gloss {
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.36), inset -2px 0 4px rgba(0, 0, 0, 0.06);
+    }
+
+    /* 押し心地のある3Dボタン */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.16);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.16);
+    }
+
+    /* テンキー */
+    .numpad-key {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+    }
+    .numpad-key:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    /* アニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .animate-shake {
+      animation: shake 0.34s ease-in-out;
+    }
+
+    @keyframes konpeitoDrop {
+      0% { transform: translateY(-48px) scale(0.75) rotate(-18deg); opacity: 0; }
+      25% { opacity: 1; }
+      72% { transform: translateY(3px) scale(1.14) rotate(6deg); opacity: 1; }
+      88% { transform: translateY(-2px) scale(0.96) rotate(-2deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-konpeito-drop {
+      animation: konpeitoDrop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes jarBounce {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.07, 0.94) rotate(-2deg); }
+      65% { transform: scale(0.97, 1.04) rotate(2deg); }
+    }
+    .animate-jar-bounce {
+      animation: jarBounce 0.48s ease-out;
+    }
+
+    @keyframes sparkleFloat {
+      0% { transform: translateY(6px) scale(0.5); opacity: 0; }
+      45% { transform: translateY(-4px) scale(1.15); opacity: 1; }
+      100% { transform: translateY(-14px) scale(0.85); opacity: 0; }
+    }
+    .animate-sparkle-float {
+      animation: sparkleFloat 0.85s ease-out forwards;
+    }
+
+    /* 問題数選択モーダルの3枚カード */
+    .count-choice-card {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 4px 12px rgba(0, 115, 128, 0.10);
+    }
+    .count-choice-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0, 115, 128, 0.16);
+    }
+    .count-choice-card:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 6px rgba(0, 115, 128, 0.10);
+    }
+
+    .tape-bar {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-viewport">
+    <div id="app-stage">
+
+      <!-- ==================== 1. トップ画面（ホーム：左右2分割・ターコイズ＆浅葱色テーマ） ==================== -->
+      <div id="screen-home" class="w-full px-4 pt-3 pb-2 flex flex-col gap-2 animate-pop">
+        <div class="grid grid-cols-12 gap-4 items-stretch">
+
+          <!-- 左パネル（5/12）：タイトル＆大きな金平糖ビン＆3ステップガイド -->
+          <section class="col-span-5 bg-white rounded-[28px] p-5 shadow-[0_8px_24px_rgba(0,130,140,0.10)] border-2 border-teal-100 flex flex-col justify-between gap-3.5">
+
+            <!-- 上部：アイコン＋タイトル -->
+            <div class="flex items-center gap-3.5">
+              <div id="home-title-icon" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-teal-50 via-white to-cyan-100 border-2 border-teal-200 shadow-sm flex items-center justify-center shrink-0 p-1">
+                <!-- JSでミニ金平糖ビンアイコンを描画 -->
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-[#00A3AF] tracking-wide mb-0.5">
+                  小学４年生　算数
+                </div>
+                <h1 class="text-[30px] font-extrabold text-slate-800 leading-[1.15] tracking-tight">
+                  倍の計算<br>
+                  <span class="text-emerald-600">割合</span>マスター
+                </h1>
+              </div>
+            </div>
+
+            <!-- 中央：方眼紙ボード（大きな金平糖ビン＋集めた数＋ミニ関係図） -->
+            <div class="grid-paper rounded-2xl p-4 border-2 border-teal-100 shadow-inner flex flex-col items-center justify-between gap-3 flex-1">
+              <!-- 金平糖コレクション表示 -->
+              <div class="w-full flex items-center justify-center gap-4">
+                <div id="home-total-jar" class="w-28 h-28 rounded-2xl bg-gradient-to-b from-white to-teal-50/60 border-2 border-teal-200 flex items-center justify-center shadow-xs shrink-0 p-1">
+                  <!-- JSで代表の金平糖ビンを描画 -->
+                </div>
+                <div class="flex-1 text-left">
+                  <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold mb-1">
+                    <i class="fa-solid fa-sparkles text-emerald-500"></i>
+                    <span>あつめた こんぺいとう</span>
+                  </div>
+                  <div class="text-sm font-extrabold text-slate-700 leading-tight">
+                    ぜんぶで <span id="home-total-konpeito" class="text-3xl text-[#0097A7]">0</span> 粒
+                  </div>
+                  <div id="home-full-jars-text" class="text-xs font-extrabold text-emerald-700 mt-1">
+                    まんたんのビン：0 本
+                  </div>
+                  <div id="home-jar-current-text" class="text-[11px] font-bold text-slate-500 mt-0.5">
+                    いまのビン：0 / 10 粒
+                  </div>
+                </div>
+              </div>
+
+              <!-- 進捗バー -->
+              <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-teal-200 p-0.5">
+                <div id="home-jar-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 transition-all duration-300" style="width: 0%;"></div>
+              </div>
+
+              <!-- 関係図ミニサンプル -->
+              <div class="w-full bg-white/95 rounded-xl px-2.5 py-2 border border-teal-200 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-slate-700 shadow-2xs">
+                <span class="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-900">もとの大きさ(1)</span>
+                <span class="text-[#00A3AF] flex items-center gap-0.5">
+                  <i class="fa-solid fa-arrow-right"></i>× 何倍
+                </span>
+                <span class="px-2 py-1 rounded-lg bg-cyan-50 border border-cyan-300 text-cyan-900">くらべる大きさ</span>
+              </div>
+            </div>
+
+            <!-- 下部：3ステップカラーカード -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="rounded-xl bg-emerald-500 border-b-4 border-emerald-700 text-white py-2 px-1.5 text-center shadow-xs">
+                <div class="w-5 h-5 mx-auto rounded-full bg-white text-emerald-600 text-xs font-extrabold flex items-center justify-center mb-1">1</div>
+                <div class="text-[11px] font-extrabold leading-tight">ずを みる</div>
+              </div>
+              <div class="rounded-xl bg-[#00A3AF] border-b-4 border-[#00757F] text-white py-2 px-1.5 text-center shadow-xs">
+                <div class="w-5 h-5 mx-auto rounded-full bg-white text-[#00A3AF] text-xs font-extrabold flex items-center justify-center mb-1">2</div>
+                <div class="text-[11px] font-extrabold leading-tight">しきを たてる</div>
+              </div>
+              <div class="rounded-xl bg-cyan-600 border-b-4 border-cyan-800 text-white py-2 px-1.5 text-center shadow-xs">
+                <div class="w-5 h-5 mx-auto rounded-full bg-white text-cyan-700 text-xs font-extrabold flex items-center justify-center mb-1">3</div>
+                <div class="text-[11px] font-extrabold leading-tight">こたえを入力</div>
+              </div>
+            </div>
+
+            <!-- 案内テキスト＋サウンド＆リセット -->
+            <div class="flex flex-col gap-2">
+              <p class="text-[11px] font-bold text-slate-600 leading-relaxed">
+                <span class="text-emerald-600 font-extrabold">もとの大きさ(1)</span>と<span class="text-[#00A3AF] font-extrabold">くらべる大きさ</span>を整理して、<br>
+                「しき」と「こたえ」に ちょうせんしよう！
+              </p>
+
+              <div class="flex items-center justify-between pt-1.5 border-t border-teal-100">
+                <button onclick="toggleSound()" id="home-sound-btn" class="py-1.5 px-3 rounded-xl bg-teal-50/70 hover:bg-teal-100 border border-teal-200 text-teal-900 inline-flex items-center gap-1.5 text-xs font-extrabold btn-3d" title="効果音ON/OFF">
+                  <i id="home-sound-icon" class="fa-solid fa-volume-high text-[#00A3AF]"></i>
+                  <span id="home-sound-label">おと ON</span>
+                </button>
+
+                <div>
+                  <button id="reset-trigger-btn" onclick="showResetConfirm()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 underline">
+                    きろくをリセット
+                  </button>
+                  <span id="reset-confirm-box" class="hidden inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-600">
+                    <span>消す？</span>
+                    <button onclick="resetAllSaveData()" class="px-2 py-0.5 rounded-lg bg-rose-500 text-white">はい</button>
+                    <button onclick="hideResetConfirm()" class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-700">やめる</button>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 右パネル（7/12）：コース1〜5カード一覧 -->
+          <section id="course-list-container" class="col-span-7 flex flex-col justify-between gap-2.5">
+            <!-- JSでコース1〜5を生成 -->
+          </section>
+
+        </div>
+
+        <!-- 極細フッター -->
+        <footer class="text-center text-[11px] font-bold text-slate-400 pt-0.5">
+          倍の計算マスター｜小学4年生 算数「割合（倍の見方）」
+        </footer>
+      </div>
+
+      <!-- ==================== 2. プレイ画面 ==================== -->
+      <div id="screen-play" class="hidden w-full px-4 py-2.5 animate-pop">
+        <!-- メイン2カラム（左7：バー＋ステップ＋問題・図解 / 右5：大きめ金平糖ビン＋立式＆答え入力・テンキー） -->
+        <div class="grid grid-cols-12 gap-3 items-stretch">
+
+          <!-- 左カラム（7/12）：上部バー＋ステップガイド＋問題・図解 -->
+          <div class="col-span-7 flex flex-col gap-2">
+            <!-- 左側専用ヘッダーバー（問題画面の上までに収める） -->
+            <header class="bg-white rounded-2xl px-3 py-2 border-2 border-teal-200 shadow-xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button onclick="openQuitConfirmModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 font-extrabold text-xs btn-3d shrink-0">
+                  <i class="fa-solid fa-arrow-left mr-1"></i>もどる
+                </button>
+                <span id="play-course-badge" class="px-2.5 py-0.5 rounded-lg text-white font-extrabold text-xs shrink-0">コース 1</span>
+                <span id="play-course-title" class="font-extrabold text-sm text-slate-800 truncate"></span>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="px-2.5 py-1 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 font-extrabold text-xs">
+                  せいかい <span id="play-progress-text" class="text-sm">0 / 5</span> 問
+                </div>
+                <button id="play-assist-btn" onclick="toggleAssistMode()" class="px-3 py-1.5 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-500 text-slate-900 font-extrabold text-xs btn-3d">
+                  <i class="fa-solid fa-lightbulb mr-1 text-amber-700"></i><span id="play-assist-label">ヒント あり</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- 左側専用ステップガイドバー -->
+            <div class="bg-white/95 rounded-xl px-2.5 py-1.5 border border-teal-200 flex items-center justify-center gap-2 text-xs font-extrabold">
+              <span id="step-pill-1" class="px-2.5 py-0.5 rounded-full bg-[#00A3AF] text-white transition">1 もととくらべる数をみる</span>
+              <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
+              <span id="step-pill-2" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 transition">2 しきをたてる</span>
+              <i class="fa-solid fa-chevron-right text-slate-300 text-[10px]"></i>
+              <span id="step-pill-3" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 transition">3 こたえを入力</span>
+            </div>
+
+            <!-- 問題・図解カード本体 -->
+            <div class="flex-1 bg-white rounded-2xl p-3.5 border-2 border-teal-200/80 shadow-sm flex flex-col justify-between gap-2.5">
+              <!-- 問題文 -->
+              <div class="bg-[#F0FDFA] rounded-xl px-4 py-3 border-2 border-teal-200/90">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span id="play-q-number" class="px-2.5 py-0.5 rounded-full bg-[#00A3AF] text-white text-xs font-extrabold">
+                    第 1 問
+                  </span>
+                  <span id="play-q-badge" class="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300 text-xs font-extrabold">
+                    何倍になるか（わり算）
+                  </span>
+                </div>
+                <p id="play-question-text" class="text-base font-extrabold text-slate-800 leading-relaxed">
+                  問題を読み込み中...
+                </p>
+              </div>
+
+              <!-- テープ図エリア -->
+              <div class="bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-200">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-ruler-horizontal text-emerald-500"></i>
+                    <span>テープ図（もとの大きさを 1 とみる）</span>
+                  </span>
+                  <span class="text-[11px] font-bold text-orange-600">オレンジ色が 求める □</span>
+                </div>
+                <div id="play-tape-area" class="flex flex-col gap-1.5 text-xs font-extrabold">
+                  <!-- JSでテープ図を描画 -->
+                </div>
+              </div>
+
+              <!-- 関係図エリア -->
+              <div class="bg-slate-50 rounded-xl px-3.5 py-2 border border-slate-200">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xs font-extrabold text-slate-600 flex items-center gap-1.5">
+                    <i class="fa-solid fa-diagram-project text-[#00A3AF]"></i>
+                    <span>関係図（かんけいず）</span>
+                  </span>
+                  <span class="text-[11px] font-bold text-slate-400">矢印の向きに 注目しよう</span>
+                </div>
+                <div class="w-full overflow-hidden bg-white rounded-xl border border-slate-200/80 p-1">
+                  <svg id="play-relation-svg" viewBox="0 0 540 124" class="w-full h-auto max-h-[122px] block mx-auto"></svg>
+                </div>
+              </div>
+
+              <!-- ヒントボックス -->
+              <div id="play-assist-hint-box" class="rounded-xl px-3.5 py-2 bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb text-amber-500 text-sm shrink-0"></i>
+                <span class="px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-900 text-[10px] shrink-0">ヒント</span>
+                <span id="play-assist-hint-text">考え方ヒントがここに表示されます</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右カラム（5/12）：大きめの金平糖ビン＆アニメーション＋しき＆こたえ入力＋4×4テンキー -->
+          <div class="col-span-5 flex flex-col gap-2">
+
+            <!-- 式入力画面の上：大きめの金平糖ビン＆たまっていくアニメーションカード -->
+            <div class="bg-white rounded-2xl px-4 py-2.5 border-2 border-teal-200 shadow-sm flex items-center gap-3.5 relative overflow-hidden">
+              <!-- 大きめの金平糖ガラスビン表示エリア -->
+              <div class="relative shrink-0">
+                <div id="play-jar-stage" class="w-24 h-24 rounded-2xl bg-gradient-to-b from-teal-50/70 via-white to-cyan-50/80 border-2 border-teal-100 flex items-center justify-center p-1 shadow-inner">
+                  <div id="play-jar-icon" class="w-full h-full flex items-center justify-center"></div>
+                </div>
+                <!-- 正解時のキラキラ浮上エフェクト -->
+                <div id="play-jar-sparkle" class="hidden pointer-events-none absolute -top-1 -right-1 text-amber-400 text-lg drop-shadow-xs">
+                  <i class="fa-solid fa-sparkles"></i>
+                </div>
+              </div>
+
+              <!-- ビンの進捗情報＆+1粒ポップアップ -->
+              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-xs font-extrabold text-teal-800 flex items-center gap-1">
+                    <i class="fa-solid fa-jar text-[#00A3AF]"></i>
+                    <span>こんぺいとうビン</span>
+                  </span>
+                  <span id="play-jar-full-badge" class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold shrink-0">
+                    まんたん 0本
+                  </span>
+                </div>
+
+                <div class="flex items-baseline justify-between gap-2">
+                  <div id="play-jar-next-text" class="text-xl font-extrabold text-[#0097A7] leading-none">
+                    0 / 10 粒
+                  </div>
+                  <div id="play-candy-popup" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[11px] animate-pop shrink-0">
+                    +1粒 チャリン♪
+                  </div>
+                </div>
+
+                <div class="w-full h-3 bg-teal-50 rounded-full overflow-hidden border border-teal-200 p-0.5">
+                  <div id="play-jar-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 transition-all duration-400" style="width: 0%;"></div>
+                </div>
+
+                <div id="play-jar-remain-text" class="text-[11px] font-bold text-slate-500">
+                  あと <span class="text-amber-600 font-extrabold">10</span> 粒で ビンが まんたん！
+                </div>
+              </div>
+            </div>
+
+            <!-- しき＆こたえ入力＋テンキーカード -->
+            <div class="flex-1 bg-white rounded-2xl p-3.5 border-2 border-teal-200/80 shadow-sm flex flex-col justify-between gap-2">
+
+              <!-- しき ＆ こたえ 入力エリア -->
+              <div class="flex flex-col gap-2">
+                <!-- しき入力ボックス -->
+                <div id="formula-box" onclick="setActiveField('formula')"
+                  class="cursor-pointer rounded-xl bg-teal-50/70 border-2 border-[#00A3AF] ring-2 ring-teal-200 px-3.5 py-1.5 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-600">
+                      <i class="fa-solid fa-calculator text-[#00A3AF] mr-1"></i>しき（×・÷ をつかう）
+                    </span>
+                    <span id="formula-active-badge" class="px-2 py-0.5 rounded-full bg-[#00A3AF] text-white text-[10px] font-extrabold">
+                      入力中
+                    </span>
+                  </div>
+                  <div class="min-h-[32px] flex items-center justify-end mt-0.5">
+                    <span id="formula-display" class="text-2xl font-extrabold text-slate-300 tracking-wider break-all text-right">例：12 ÷ 3</span>
+                  </div>
+                </div>
+
+                <!-- こたえ入力ボックス -->
+                <div id="answer-box" onclick="setActiveField('answer')"
+                  class="cursor-pointer rounded-xl bg-slate-50 border-2 border-slate-200 px-3.5 py-1.5 transition">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-extrabold text-slate-600">
+                      <i class="fa-solid fa-bullseye text-emerald-500 mr-1"></i>こたえ（整数）
+                    </span>
+                    <span id="answer-active-badge" class="hidden px-2 py-0.5 rounded-full bg-[#00A3AF] text-white text-[10px] font-extrabold">
+                      入力中
+                    </span>
+                  </div>
+                  <div class="min-h-[32px] flex items-center justify-end gap-1.5 mt-0.5">
+                    <span id="answer-display" class="text-2xl font-extrabold text-slate-300 tracking-wider min-w-[48px] text-right">？</span>
+                    <span id="answer-unit" class="text-lg font-extrabold text-slate-700">倍</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4列×4行 テンキー -->
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" onclick="inputKey('7')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">7</button>
+                <button type="button" onclick="inputKey('8')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">8</button>
+                <button type="button" onclick="inputKey('9')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">9</button>
+                <button type="button" onclick="inputOp('×')" class="numpad-key py-2 rounded-xl bg-teal-100 hover:bg-teal-200 border border-teal-300 text-xl font-extrabold text-teal-900">×</button>
+
+                <button type="button" onclick="inputKey('4')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">4</button>
+                <button type="button" onclick="inputKey('5')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">5</button>
+                <button type="button" onclick="inputKey('6')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">6</button>
+                <button type="button" onclick="inputOp('÷')" class="numpad-key py-2 rounded-xl bg-teal-100 hover:bg-teal-200 border border-teal-300 text-xl font-extrabold text-teal-900">÷</button>
+
+                <button type="button" onclick="inputKey('1')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">1</button>
+                <button type="button" onclick="inputKey('2')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">2</button>
+                <button type="button" onclick="inputKey('3')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">3</button>
+                <button type="button" onclick="inputOp('(')" class="numpad-key py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-xl font-extrabold text-cyan-800">(</button>
+
+                <button type="button" onclick="inputKey('0')" class="numpad-key py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-300 text-xl font-extrabold text-slate-800">0</button>
+                <button type="button" onclick="inputOp(')')" class="numpad-key py-2 rounded-xl bg-cyan-50 hover:bg-cyan-100 border border-cyan-300 text-xl font-extrabold text-cyan-800">)</button>
+                <button type="button" onclick="inputClear()" class="numpad-key py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-base font-extrabold text-amber-800">C</button>
+                <button type="button" onclick="inputBackspace()" class="numpad-key py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-sm font-extrabold text-rose-700">
+                  <i class="fa-solid fa-delete-left"></i> けす
+                </button>
+              </div>
+
+              <!-- アクションボタン行 -->
+              <div class="grid grid-cols-12 gap-2">
+                <button type="button" onclick="moveToAnswerField()"
+                  class="col-span-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-500 text-slate-900 font-extrabold text-sm btn-3d">
+                  ＝ こたえへ
+                </button>
+                <button id="check-btn" type="button" onclick="submitAnswer()"
+                  class="col-span-7 py-2.5 rounded-xl bg-[#00A3AF] hover:bg-[#008C96] text-white font-extrabold text-base btn-3d">
+                  <i class="fa-solid fa-check mr-1"></i>こたえあわせ！
+                </button>
+                <button id="next-btn" type="button" onclick="goNextQuestion()"
+                  class="hidden col-span-7 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base btn-3d animate-pop">
+                  つぎの問題へ <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+
+              <!-- フィードバックメッセージ -->
+              <div id="play-feedback" class="min-h-[50px] rounded-xl px-3 py-1.5 text-xs font-extrabold flex items-center justify-center text-center bg-slate-50 text-slate-600 border border-slate-200 leading-snug">
+                「しき」と「こたえ」を入れて「こたえあわせ！」を押そう！
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== 3. リザルト（結果）画面 ==================== -->
+      <div id="screen-result" class="hidden max-w-lg w-full mx-auto px-4 py-6 flex flex-col justify-center animate-pop">
+        <div class="bg-white rounded-3xl p-6 border-4 border-teal-300 shadow-xl text-center flex flex-col items-center gap-4">
+          <span class="px-4 py-1 rounded-full bg-teal-100 text-teal-800 font-extrabold text-xs">
+            さいごまで 集中して がんばったね！
+          </span>
+          <h2 id="result-title" class="text-2xl font-extrabold text-slate-800">
+            コース クリア！
+          </h2>
+
+          <!-- 金平糖ビン表示 -->
+          <div class="bg-[#F0FDFA] w-full rounded-2xl p-4 border-2 border-teal-200 flex flex-col items-center gap-2">
+            <div id="result-jar-visual" class="w-28 h-28 flex items-center justify-center"></div>
+            <div id="result-jar-status" class="text-base font-extrabold text-teal-800">こんぺいとう 5 / 10 粒</div>
+            <div class="w-full max-w-xs h-3.5 bg-teal-100 rounded-full overflow-hidden p-0.5">
+              <div id="result-jar-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 transition-all duration-500" style="width: 50%;"></div>
+            </div>
+            <div class="flex items-center justify-center gap-5 text-xs font-extrabold text-slate-600 mt-1">
+              <span>といた問題：<strong id="result-solved-count" class="text-slate-800">5問</strong></span>
+              <span>集中ボーナス：<strong id="result-bonus-candies" class="text-[#00A3AF]">+1粒</strong></span>
+            </div>
+          </div>
+
+          <!-- アクションボタン -->
+          <div class="flex gap-3 w-full mt-1">
+            <button onclick="retrySession()" class="flex-1 py-3.5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm btn-3d">
+              もう一度チャレンジ！
+            </button>
+            <button onclick="backToHome()" class="flex-1 py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm btn-3d">
+              コースえらびにもどる
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== 4. モーダル群 ==================== -->
+
+  <!-- モーダルA：何問ちょうせんする？（添付画像1ベースの3枚横並びカード） -->
+  <div id="modal-question-count" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-[32px] max-w-[540px] w-full max-h-[92dvh] overflow-y-auto px-6 py-7 shadow-2xl animate-pop text-center">
+      <!-- 上部：コースの金平糖ビンアイコン -->
+      <div id="modal-course-jar" class="w-24 h-24 mx-auto mb-3 flex items-center justify-center">
+        <!-- JSで選択コースの金平糖ビンを描画 -->
+      </div>
+
+      <!-- タイトル＆コース名 -->
+      <h3 class="text-2xl sm:text-[28px] font-extrabold text-slate-800 tracking-tight mb-1.5">
+        何問 ちょうせんする？
+      </h3>
+      <p id="modal-course-subtitle" class="text-sm sm:text-base font-extrabold text-slate-500 mb-6">
+        コース1：何倍になるか（わり算）
+      </p>
+
+      <!-- 横並び3枚の縦長選択カード（解放条件なし・すべて選択可能） -->
+      <div class="grid grid-cols-3 gap-3.5 mb-5">
+        <!-- 3問 サクッと -->
+        <button type="button" onclick="startCourseSession(3, 0)"
+          class="count-choice-card bg-white rounded-[24px] border-[3px] border-emerald-400 border-b-[7px] py-5 px-2 flex flex-col items-center justify-center gap-1 min-h-[146px]">
+          <div class="flex items-baseline justify-center text-emerald-500 leading-none">
+            <span class="text-4xl font-extrabold">3</span>
+            <span class="text-lg font-extrabold ml-0.5">問</span>
+          </div>
+          <div class="text-sm font-extrabold text-slate-600 mt-1">サクッと</div>
+          <span class="mt-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold">
+            まずはこれ！
+          </span>
+        </button>
+
+        <!-- 5問 集中ボーナス -->
+        <button type="button" onclick="startCourseSession(5, 1)"
+          class="count-choice-card bg-white rounded-[24px] border-[3px] border-[#00A3AF] border-b-[7px] py-5 px-2 flex flex-col items-center justify-center gap-1 min-h-[146px]">
+          <div class="flex items-baseline justify-center text-[#00A3AF] leading-none">
+            <span class="text-4xl font-extrabold">5</span>
+            <span class="text-lg font-extrabold ml-0.5">問</span>
+          </div>
+          <div class="text-sm font-extrabold text-slate-600 mt-1">集中チャレンジ</div>
+          <span class="mt-1 px-2 py-0.5 rounded-full bg-teal-50 text-[#008C96] text-[11px] font-extrabold">
+            +1粒 ボーナス
+          </span>
+        </button>
+
+        <!-- 10問 集中ボーナス -->
+        <button type="button" onclick="startCourseSession(10, 3)"
+          class="count-choice-card bg-white rounded-[24px] border-[3px] border-cyan-600 border-b-[7px] py-5 px-2 flex flex-col items-center justify-center gap-1 min-h-[146px]">
+          <div class="flex items-baseline justify-center text-cyan-600 leading-none">
+            <span class="text-4xl font-extrabold">10</span>
+            <span class="text-lg font-extrabold ml-0.5">問</span>
+          </div>
+          <div class="text-sm font-extrabold text-slate-600 mt-1">たっぷり挑戦</div>
+          <span class="mt-1 px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-700 text-[11px] font-extrabold">
+            +3粒 ボーナス
+          </span>
+        </button>
+      </div>
+
+      <!-- キャンセルボタン -->
+      <button type="button" onclick="closeQuestionCountModal()"
+        class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-extrabold text-base transition">
+        キャンセル
+      </button>
+    </div>
+  </div>
+
+  <!-- モーダルB：途中終了確認 -->
+  <div id="modal-quit-confirm" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] overflow-y-auto p-5 border-4 border-slate-200 shadow-2xl animate-pop text-center">
+      <h3 class="text-lg font-extrabold text-slate-800 mb-2">
+        ここで やめる？
+      </h3>
+      <p class="text-xs font-bold text-slate-600 leading-relaxed mb-4">
+        ここまでに せいかいした ぶんの こんぺいとうは ビンに のこるよ。<br>
+        <span class="text-slate-400">（さいごまで やったときの ボーナスは もらえません）</span>
+      </p>
+      <div class="flex gap-2.5">
+        <button onclick="confirmQuitToHome()" class="flex-1 py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm btn-3d">
+          ここで やめる
+        </button>
+        <button onclick="closeQuitConfirmModal()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm btn-3d">
+          つづける
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- モーダルC：ビン満タンお祝いモーダル -->
+  <div id="modal-jar-full" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] overflow-y-auto p-5 border-4 border-teal-400 shadow-2xl animate-pop text-center">
+      <div class="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold mb-1.5">
+        <i class="fa-solid fa-sparkles text-emerald-500"></i>
+        <span>おめでとう！</span>
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-800 mb-2.5">
+        こんぺいとうビンが<br>まんたんに なったよ！
+      </h3>
+
+      <div id="jar-full-visual" class="w-28 h-28 mx-auto rounded-3xl bg-teal-50 border-2 border-teal-200 flex items-center justify-center mb-2.5 animate-pop p-1">
+        <!-- JSで満タンのガラスビンを描画 -->
+      </div>
+
+      <p id="jar-full-desc" class="text-xs font-bold text-slate-600 mb-4">
+        キラキラの こんぺいとうが 10粒 あつまったね！つぎの あたらしいビンに ためよう！
+      </p>
+
+      <button onclick="closeJarFullModal()" class="w-full py-3 rounded-2xl bg-[#00A3AF] hover:bg-[#008C96] text-white font-extrabold text-base btn-3d">
+        やったね！つづける
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== JavaScript ==================== -->
+  <script>
+    /* ==========================================================================
+       0. 自動画面フィット機能（拡大・縮小どちらも対応、1画面に大きくフィット）
+       ========================================================================== */
+    function fitScreenToViewport() {
+      const stage = document.getElementById('app-stage');
+      if (!stage) return;
+
+      stage.style.transform = 'none';
+
+      const naturalH = stage.scrollHeight;
+      const naturalW = stage.scrollWidth;
+      const availH = window.innerHeight - 10;
+      const availW = window.innerWidth - 10;
+
+      if (naturalH <= 0 || naturalW <= 0) return;
+
+      const scaleH = availH / naturalH;
+      const scaleW = availW / naturalW;
+      const scale = Math.min(1.48, scaleH, scaleW);
+
+      stage.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+
+    function scheduleFitScreen() {
+      requestAnimationFrame(() => {
+        fitScreenToViewport();
+      });
+    }
+
+    window.addEventListener('resize', scheduleFitScreen);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleFitScreen);
+    }
+
+    /* ==========================================================================
+       1. 効果音エンジン（Web Audio API）
+       ========================================================================== */
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      },
+
+      tone(freq, type, dur, delay = 0, vol = 0.12) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        } catch (e) {}
+      },
+
+      click() { this.tone(560, 'sine', 0.055, 0, 0.08); },
+      correct() {
+        this.tone(783.99, 'sine', 0.15, 0, 0.13);
+        this.tone(1046.50, 'sine', 0.22, 0.08, 0.14);
+        this.tone(1318.51, 'sine', 0.28, 0.16, 0.11);
+      },
+      wrong() {
+        this.tone(220, 'triangle', 0.18, 0, 0.11);
+        this.tone(185, 'triangle', 0.22, 0.11, 0.11);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+          this.tone(f, 'sine', 0.24, i * 0.075, 0.13);
+        });
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      const icon = document.getElementById('home-sound-icon');
+      const label = document.getElementById('home-sound-label');
+      const btn = document.getElementById('home-sound-btn');
+      if (SoundFX.enabled) {
+        icon.className = 'fa-solid fa-volume-high text-[#00A3AF]';
+        label.textContent = 'おと ON';
+        btn.classList.remove('opacity-60');
+        SoundFX.click();
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark text-slate-400';
+        label.textContent = 'おと OFF';
+        btn.classList.add('opacity-60');
+      }
+    }
+
+    /* ==========================================================================
+       2. コース定義（エメラルド・ターコイズ・浅葱色の立体カラーパレット）
+       ========================================================================== */
+    const COURSES = [
+      {
+        id: 1,
+        title: '何倍になるか（わり算）',
+        example: '例：イルカの体長 4m は 1m の 何倍？',
+        bandColor: 'bg-emerald-500',
+        bandGradient: 'linear-gradient(180deg, #34D399 0%, #10B981 100%)',
+        borderBottomColor: '#059669',
+        textAccent: 'text-emerald-600',
+        barColor: 'bg-emerald-500',
+        arrowBg: 'bg-emerald-500',
+        candyPalette: ['emerald', 'turquoise', 'lemon', 'sakura', 'sugar']
+      },
+      {
+        id: 2,
+        title: '●倍の大きさ（かけ算）',
+        example: '例：10cm の ゴムひもが 4倍に のびると 何cm？',
+        bandColor: 'bg-teal-500',
+        bandGradient: 'linear-gradient(180deg, #2DD4BF 0%, #14B8A6 100%)',
+        borderBottomColor: '#0F766E',
+        textAccent: 'text-teal-600',
+        barColor: 'bg-teal-500',
+        arrowBg: 'bg-teal-500',
+        candyPalette: ['turquoise', 'emerald', 'asagi', 'lemon', 'peach']
+      },
+      {
+        id: 3,
+        title: 'もとの大きさ（わり算）',
+        example: '例：Mサイズの 2倍が 180g のとき、Mサイズは 何g？',
+        bandColor: 'bg-[#00A3AF]',
+        bandGradient: 'linear-gradient(180deg, #26C6D4 0%, #00A3AF 100%)',
+        borderBottomColor: '#00757F',
+        textAccent: 'text-[#00A3AF]',
+        barColor: 'bg-[#00A3AF]',
+        arrowBg: 'bg-[#00A3AF]',
+        candyPalette: ['asagi', 'turquoise', 'sugar', 'lemon', 'emerald']
+      },
+      {
+        id: 4,
+        title: '何倍になるか考えて（3つの関係）',
+        example: '例：テレビとう 90m は 店の 3倍、店は 学校の 2倍！',
+        bandColor: 'bg-cyan-500',
+        bandGradient: 'linear-gradient(180deg, #38BDF8 0%, #06B6D4 100%)',
+        borderBottomColor: '#0E7490',
+        textAccent: 'text-cyan-600',
+        barColor: 'bg-cyan-500',
+        arrowBg: 'bg-cyan-500',
+        candyPalette: ['sky', 'asagi', 'emerald', 'lemon', 'sakura']
+      },
+      {
+        id: 5,
+        title: '4年生の 割合 総合ミックス',
+        example: '例：コース1〜4 の すべての問題から 出題！',
+        bandColor: 'bg-teal-700',
+        bandGradient: 'linear-gradient(180deg, #0D9488 0%, #115E59 100%)',
+        borderBottomColor: '#0B4340',
+        textAccent: 'text-teal-700',
+        barColor: 'bg-teal-700',
+        arrowBg: 'bg-teal-700',
+        candyPalette: ['turquoise', 'emerald', 'sakura', 'lemon', 'asagi']
+      }
+    ];
+
+    /* ==========================================================================
+       3. リアルテイスト 金平糖（こんぺいとう）＆ガラスビン SVG レンダラー
+       ========================================================================== */
+    const CANDIES_PER_JAR = 10;
+    let jarSvgUid = 0;
+
+    // 砂糖菓子らしい優しい光沢と立体感をもつ金平糖カラー定義
+    const KONPEITO_COLORS = {
+      emerald:   { light: '#D1FAE5', mid: '#34D399', dark: '#059669', rim: '#047857' },
+      turquoise: { light: '#CCFBF1', mid: '#2DD4BF', dark: '#0D9488', rim: '#0F766E' },
+      asagi:     { light: '#CFFAFE', mid: '#22D3EE', dark: '#0097A7', rim: '#006E78' },
+      sky:       { light: '#E0F2FE', mid: '#38BDF8', dark: '#0284C7', rim: '#0369A1' },
+      lemon:     { light: '#FEF9C3', mid: '#FDE047', dark: '#EAB308', rim: '#CA8A04' },
+      sakura:    { light: '#FCE7F3', mid: '#F9A8D4', dark: '#EC4899', rim: '#DB2777' },
+      peach:     { light: '#FFEDD5', mid: '#FDBA74', dark: '#F97316', rim: '#C2410C' },
+      sugar:     { light: '#FFFFFF', mid: '#F1F5F9', dark: '#CBD5E1', rim: '#94A3B8' }
+    };
+
+    // 丸みのある角（つの）と砂糖粒のハイライトをもつリアルな金平糖1粒を生成
+    function createKonpeitoStarSVG(cx, cy, r, colorKey, gradId, rotDeg = 0) {
+      const c = KONPEITO_COLORS[colorKey] || KONPEITO_COLORS.turquoise;
+      const bumps = 8;
+      const rot = (rotDeg * Math.PI) / 180;
+      const step = (Math.PI * 2) / bumps;
+
+      const innerR = r * 0.69;
+      const tipCtrlR = r * 1.18;
+
+      let d = '';
+      for (let i = 0; i < bumps; i++) {
+        const aStart = rot + (i - 0.5) * step;
+        const aTip = rot + i * step;
+        const aEnd = rot + (i + 0.5) * step;
+
+        const sx = (cx + Math.cos(aStart) * innerR).toFixed(1);
+        const sy = (cy + Math.sin(aStart) * innerR).toFixed(1);
+        const tx = (cx + Math.cos(aTip) * tipCtrlR).toFixed(1);
+        const ty = (cy + Math.sin(aTip) * tipCtrlR).toFixed(1);
+        const ex = (cx + Math.cos(aEnd) * innerR).toFixed(1);
+        const ey = (cy + Math.sin(aEnd) * innerR).toFixed(1);
+
+        if (i === 0) d += `M ${sx} ${sy} `;
+        d += `Q ${tx} ${ty} ${ex} ${ey} `;
+      }
+      d += 'Z';
+
+      return {
+        def: `
+          <radialGradient id="${gradId}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="${c.light}" />
+            <stop offset="52%" stop-color="${c.mid}" />
+            <stop offset="100%" stop-color="${c.dark}" />
+          </radialGradient>
+        `,
+        body: `
+          <!-- 粒の落ち影 -->
+          <ellipse cx="${(cx + 0.7).toFixed(1)}" cy="${(cy + 1.8).toFixed(1)}" rx="${(r * 0.78).toFixed(1)}" ry="${(r * 0.62).toFixed(1)}" fill="rgba(15, 35, 42, 0.17)" />
+          <!-- 金平糖本体 -->
+          <path d="${d}" fill="url(#${gradId})" stroke="${c.rim}" stroke-width="0.85" stroke-linejoin="round" />
+          <!-- 砂糖結晶のツヤ粒 -->
+          <circle cx="${(cx - r * 0.28).toFixed(1)}" cy="${(cy - r * 0.30).toFixed(1)}" r="${(r * 0.22).toFixed(1)}" fill="#FFFFFF" opacity="0.88" />
+          <circle cx="${(cx + r * 0.16).toFixed(1)}" cy="${(cy - r * 0.42).toFixed(1)}" r="${(r * 0.11).toFixed(1)}" fill="#FFFFFF" opacity="0.72" />
+          <circle cx="${(cx - r * 0.42).toFixed(1)}" cy="${(cy + r * 0.08).toFixed(1)}" r="${(r * 0.10).toFixed(1)}" fill="#FFFFFF" opacity="0.55" />
+        `
+      };
+    }
+
+    // 厚み・光沢・コルク栓を備えたリアルなガラスビンと金平糖（0〜10粒）を描画
+    function renderKonpeitoJarSVG(countInJar, palette = ['turquoise', 'emerald', 'asagi', 'lemon', 'sakura'], animateLatest = false) {
+      const clamped = Math.max(0, Math.min(CANDIES_PER_JAR, countInJar));
+      const uid = ++jarSvgUid;
+
+      // ビン底から自然に重なり合う10粒の配置（x, y, 回転角）
+      const positions = [
+        [29, 82, 12], [41, 83, 35], [54, 83, 8], [67, 81, 26],
+        [33, 71, 44], [47, 72, 18], [61, 71, 52],
+        [37, 60, 29], [50, 59, 64], [59, 60, 14]
+      ];
+
+      let candyDefs = '';
+      let candiesHtml = '';
+      for (let i = 0; i < clamped; i++) {
+        const [x, y, rot] = positions[i];
+        const colorKey = palette[i % palette.length];
+        const gradId = `kp-${uid}-${i}`;
+        const piece = createKonpeitoStarSVG(x, y, 8.2, colorKey, gradId, rot);
+        candyDefs += piece.def;
+        const isLast = animateLatest && i === clamped - 1;
+        candiesHtml += `<g class="${isLast ? 'animate-konpeito-drop' : ''}">${piece.body}</g>`;
+      }
+
+      const fullSparkle = clamped >= CANDIES_PER_JAR
+        ? `
+          <path d="M 80 24 L 82.2 29.5 L 87.5 31.5 L 82.2 33.5 L 80 39 L 77.8 33.5 L 72.5 31.5 L 77.8 29.5 Z" fill="#FDE047" stroke="#CA8A04" stroke-width="0.9" />
+          <path d="M 16 32 L 17.3 35.5 L 20.8 36.8 L 17.3 38.1 L 16 41.6 L 14.7 38.1 L 11.2 36.8 L 14.7 35.5 Z" fill="#5EEAD4" stroke="#0F766E" stroke-width="0.8" />
+        `
+        : '';
+
+      return `
+        <svg viewBox="0 0 96 106" class="w-full h-full">
+          <defs>
+            <!-- テーブルの柔らかい影 -->
+            <radialGradient id="jar-sh-${uid}" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(15, 60, 68, 0.24)" />
+              <stop offset="70%" stop-color="rgba(15, 60, 68, 0.08)" />
+              <stop offset="100%" stop-color="rgba(15, 60, 68, 0)" />
+            </radialGradient>
+
+            <!-- コルク栓の質感グラデーション -->
+            <linearGradient id="jar-cork-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#D99B52" />
+              <stop offset="30%" stop-color="#E7B778" />
+              <stop offset="75%" stop-color="#BC7C39" />
+              <stop offset="100%" stop-color="#8F5520" />
+            </linearGradient>
+
+            <!-- ガラス背面の淡いアクア透過 -->
+            <linearGradient id="jar-back-${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E6FAF8" stop-opacity="0.72" />
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#BAE6E8" stop-opacity="0.78" />
+            </linearGradient>
+
+            <!-- ガラス前面の反射シェーン -->
+            <linearGradient id="jar-front-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52" />
+              <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.14" />
+              <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.0" />
+              <stop offset="86%" stop-color="#A5F3FC" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.44" />
+            </linearGradient>
+
+            <!-- ガラス首リング -->
+            <linearGradient id="jar-rim-${uid}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#CCFBF1" />
+              <stop offset="35%" stop-color="#FFFFFF" />
+              <stop offset="80%" stop-color="#A5F3FC" />
+              <stop offset="100%" stop-color="#67C2C9" />
+            </linearGradient>
+
+            ${candyDefs}
+          </defs>
+
+          <!-- 落ち影 -->
+          <ellipse cx="48" cy="98" rx="30" ry="5.5" fill="url(#jar-sh-${uid})" />
+
+          <!-- コルク栓（ビン口の中まで入った奥行き表現） -->
+          <path d="M 35 11 C 35 8.5, 61 8.5, 61 11 L 58.5 27.5 C 58.5 29.5, 37.5 29.5, 37.5 27.5 Z"
+                fill="url(#jar-cork-${uid})" stroke="#7C4517" stroke-width="1.6" stroke-linejoin="round" />
+          <ellipse cx="48" cy="11" rx="13" ry="2.4" fill="#F0C890" stroke="#9A5B22" stroke-width="1" />
+          <!-- コルクの細かい木目・気泡 -->
+          <circle cx="42" cy="17" r="1.0" fill="#7C4517" opacity="0.45" />
+          <circle cx="53" cy="15.5" r="0.8" fill="#7C4517" opacity="0.4" />
+          <circle cx="49" cy="20" r="1.1" fill="#7C4517" opacity="0.38" />
+          <circle cx="40" cy="22" r="0.7" fill="#FFF3DF" opacity="0.55" />
+          <circle cx="55" cy="21" r="0.9" fill="#7C4517" opacity="0.42" />
+
+          <!-- ガラスビン本体（背面） -->
+          <path d="M 34 25 L 62 25 L 62 31 C 73 35, 76 44, 76 55 L 76 82 C 76 90.5, 69 94.5, 58 94.5 L 38 94.5 C 27 94.5, 20 90.5, 20 82 L 20 55 C 20 44, 23 35, 34 31 Z"
+                fill="url(#jar-back-${uid})" />
+
+          <!-- ビン底の厚いガラスの屈折（内底） -->
+          <path d="M 24 84 C 24 89.5, 31 92, 48 92 C 65 92, 72 89.5, 72 84 C 70 87.5, 62 89, 48 89 C 34 89, 26 87.5, 24 84 Z"
+                fill="#67C7CF" opacity="0.35" />
+
+          <!-- 中に入った金平糖 -->
+          ${candiesHtml}
+
+          <!-- ガラス前面の透過レイヤー＆立体光沢 -->
+          <path d="M 34 25 L 62 25 L 62 31 C 73 35, 76 44, 76 55 L 76 82 C 76 90.5, 69 94.5, 58 94.5 L 38 94.5 C 27 94.5, 20 90.5, 20 82 L 20 55 C 20 44, 23 35, 34 31 Z"
+                fill="url(#jar-front-${uid})" stroke="#4A737C" stroke-width="2.2" stroke-linejoin="round" />
+
+          <!-- 内側ガラス壁の厚みライン -->
+          <path d="M 23.5 55 L 23.5 81 C 23.5 87.5, 29 91, 38.5 91 L 57.5 91 C 67 91, 72.5 87.5, 72.5 81 L 72.5 55"
+                fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.55" />
+
+          <!-- ガラスのくっきりカーブハイライト（左肩〜側面） -->
+          <path d="M 27 44 C 25.5 49, 25.5 56, 25.5 76" stroke="#FFFFFF" stroke-width="3.6" stroke-linecap="round" opacity="0.82" />
+          <path d="M 32 37 C 29.5 39, 28 41, 27.3 43" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" opacity="0.78" />
+          <!-- 右側の細い反射ハイライト -->
+          <path d="M 70.5 47 C 71.2 53, 71.2 66, 70.5 75" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" opacity="0.62" />
+
+          <!-- ビンの口リング（ガラスのふち） -->
+          <rect x="31" y="21.5" width="34" height="5.5" rx="2.75" fill="url(#jar-rim-${uid})" stroke="#4A737C" stroke-width="1.9" />
+          <line x1="35" y1="23.5" x2="54" y2="23.5" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" opacity="0.9" />
+          <line x1="35" y1="30.5" x2="61" y2="30.5" stroke="#5E8C94" stroke-width="1.1" stroke-linecap="round" opacity="0.45" />
+
+          ${fullSparkle}
+        </svg>
+      `;
+    }
+
+    /* ==========================================================================
+       4. セーブデータ管理（コース別こんぺいとう粒数）
+       ========================================================================== */
+    const STORAGE_KEY = 'bai_master_g4_save_v2';
+    let saveData = { courses: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+
+    function loadSaveData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.courses) {
+            COURSES.forEach(c => {
+              const v = parseInt(parsed.courses[c.id], 10);
+              saveData.courses[c.id] = Number.isFinite(v) && v >= 0 ? v : 0;
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistSaveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      } catch (e) {}
+    }
+
+    function getCourseStats(courseId) {
+      const total = saveData.courses[courseId] || 0;
+      const fullJars = Math.floor(total / CANDIES_PER_JAR);
+      const inJar = total % CANDIES_PER_JAR;
+      const remaining = CANDIES_PER_JAR - inJar;
+      return { total, fullJars, inJar, remaining };
+    }
+
+    function getAllStats() {
+      let totalCandies = 0;
+      let totalFullJars = 0;
+      COURSES.forEach(c => {
+        const st = getCourseStats(c.id);
+        totalCandies += st.total;
+        totalFullJars += st.fullJars;
+      });
+      const currentInJar = totalCandies % CANDIES_PER_JAR;
+      const visualCount = (totalCandies > 0 && currentInJar === 0) ? CANDIES_PER_JAR : currentInJar;
+      return { totalCandies, totalFullJars, currentInJar, visualCount };
+    }
+
+    function addCandiesToCourse(courseId, amount) {
+      const beforeFull = Math.floor((saveData.courses[courseId] || 0) / CANDIES_PER_JAR);
+      saveData.courses[courseId] = (saveData.courses[courseId] || 0) + amount;
+      const afterFull = Math.floor(saveData.courses[courseId] / CANDIES_PER_JAR);
+      persistSaveData();
+      return afterFull > beforeFull;
+    }
+
+    function showResetConfirm() {
+      document.getElementById('reset-trigger-btn').classList.add('hidden');
+      document.getElementById('reset-confirm-box').classList.remove('hidden');
+    }
+
+    function hideResetConfirm() {
+      document.getElementById('reset-trigger-btn').classList.remove('hidden');
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+    }
+
+    function resetAllSaveData() {
+      saveData = { courses: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
+      persistSaveData();
+      hideResetConfirm();
+      SoundFX.click();
+      renderHomeScreen();
+    }
+
+    /* ==========================================================================
+       5. ホーム画面レンダリング
+       ========================================================================== */
+    function renderHomeScreen() {
+      const all = getAllStats();
+
+      // タイトル横ミニアイコン
+      document.getElementById('home-title-icon').innerHTML = renderKonpeitoJarSVG(
+        Math.max(5, all.visualCount),
+        ['turquoise', 'emerald', 'lemon', 'sakura', 'asagi'],
+        false
+      );
+
+      // 左パネル中央：大きな金平糖ビン
+      document.getElementById('home-total-jar').innerHTML = renderKonpeitoJarSVG(
+        all.visualCount,
+        ['turquoise', 'emerald', 'lemon', 'sakura', 'asagi'],
+        false
+      );
+      document.getElementById('home-total-konpeito').textContent = all.totalCandies;
+      document.getElementById('home-full-jars-text').textContent = `まんたんのビン：${all.totalFullJars} 本`;
+      document.getElementById('home-jar-current-text').textContent = `いまのビン：${all.currentInJar} / ${CANDIES_PER_JAR} 粒`;
+      document.getElementById('home-jar-bar').style.width = `${(all.currentInJar / CANDIES_PER_JAR) * 100}%`;
+
+      // 右パネル：コース1〜5カード（かけ算の筆算マスター風の立体タイルデザイン）
+      const container = document.getElementById('course-list-container');
+      container.innerHTML = COURSES.map(course => {
+        const st = getCourseStats(course.id);
+        const barPct = (st.inJar / CANDIES_PER_JAR) * 100;
+        const jarVisual = renderKonpeitoJarSVG(st.inJar, course.candyPalette, false);
+
+        return `
+          <button type="button" onclick="openQuestionCountModal(${course.id})"
+            style="border-bottom: 5px solid ${course.borderBottomColor};"
+            class="course-card w-full text-left bg-white rounded-[24px] border-t border-x border-teal-100/90 overflow-hidden flex items-stretch min-h-[104px]">
+            <!-- 左カラー帯（立体グラデーション＋上部ハイライト） -->
+            <div style="background: ${course.bandGradient};"
+              class="course-band-gloss w-24 shrink-0 flex flex-col items-center justify-center text-white px-2">
+              <span class="text-xs font-extrabold opacity-95 leading-none mb-1 drop-shadow-xs">コース</span>
+              <span class="text-4xl font-extrabold leading-none drop-shadow-xs">${course.id}</span>
+            </div>
+
+            <!-- 中央：コース名＆例 -->
+            <div class="flex-1 px-4 py-3 flex flex-col justify-center min-w-0">
+              <div class="text-lg font-extrabold text-slate-800 leading-snug truncate">
+                ${course.title}
+              </div>
+              <div class="text-xs font-bold text-slate-500 mt-1 truncate">
+                ${course.example}
+              </div>
+            </div>
+
+            <!-- 右側：Lv(ビン本数)＋進捗バー＋ビンSVG＋立体丸矢印ボタン -->
+            <div class="flex items-center gap-3 pr-4 pl-2 shrink-0">
+              <div class="w-28 text-center">
+                <div class="flex items-baseline justify-center gap-0.5 leading-none mb-1.5">
+                  <span class="text-xs font-extrabold ${course.textAccent}">Lv.</span>
+                  <span class="text-2xl font-extrabold ${course.textAccent}">${st.fullJars}</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-1">
+                  <div class="h-full rounded-full ${course.barColor} transition-all duration-300" style="width: ${barPct}%;"></div>
+                </div>
+                <div class="text-[11px] font-extrabold text-slate-600 leading-tight">
+                  あと <span class="text-amber-600">${st.remaining}</span> 粒で<br>レベルアップ
+                </div>
+              </div>
+
+              <!-- コースの金平糖ビン -->
+              <div class="w-16 h-[70px] flex items-center justify-center shrink-0">
+                ${jarVisual}
+              </div>
+
+              <!-- 立体丸矢印ボタン -->
+              <div class="w-9 h-9 rounded-full ${course.arrowBg} text-white flex items-center justify-center shadow-[0_3px_0_rgba(15,23,42,0.20)] shrink-0">
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      scheduleFitScreen();
+    }
+
+    /* ==========================================================================
+       6. 問題ジェネレーター（小学4年 割合・整数限定）
+       ========================================================================== */
+    function randPick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function generateCourse1Question() {
+      const scenarios = [
+        { a: '子イルカ', b: '親イルカ', unit: 'm', bases: [1, 2, 3], ratios: [2, 3, 4, 5] },
+        { a: '赤いテープ', b: '青いテープ', unit: 'cm', bases: [4, 5, 6, 8, 9, 12], ratios: [2, 3, 4, 5, 6] },
+        { a: '白のゴムひも', b: '黒のゴムひも', unit: 'cm', bases: [5, 7, 8, 10, 15], ratios: [2, 3, 4, 5, 6] },
+        { a: '小さい水とう', b: '大きい水とう', unit: 'mL', bases: [100, 150, 200, 250, 300], ratios: [2, 3, 4, 5] },
+        { a: '小さいバケツ', b: '大きいバケツ', unit: 'L', bases: [2, 3, 4, 5], ratios: [2, 3, 4, 5, 6] },
+        { a: '弟のジャンプ', b: '兄のジャンプ', unit: 'cm', bases: [20, 25, 30, 40, 50], ratios: [2, 3, 4, 5] },
+        { a: '公園の木', b: 'マンション', unit: 'm', bases: [3, 4, 5, 6], ratios: [3, 4, 5, 6, 7] }
+      ];
+      const sc = randPick(scenarios);
+      const base = randPick(sc.bases);
+      const ratio = randPick(sc.ratios);
+      const compare = base * ratio;
+
+      return {
+        kind: 'findRatio',
+        badge: '何倍になるか（わり算）',
+        text: `${sc.b}は ${compare}${sc.unit}、${sc.a}は ${base}${sc.unit} です。${sc.b}は ${sc.a}の 何倍ですか。`,
+        unit: '倍',
+        answer: ratio,
+        sampleFormula: `${compare} ÷ ${base}`,
+        allowedTokenSets: [[compare, base]],
+        hint: `「${sc.a}（${base}${sc.unit}）」をもと(1)にするよ。くらべる数 ÷ もとの数 ＝ ${compare} ÷ ${base}`,
+        diagram: {
+          mode: 'two',
+          aName: sc.a,
+          aVal: `${base}${sc.unit}`,
+          bName: sc.b,
+          bVal: `${compare}${sc.unit}`,
+          ratioLabel: '× □',
+          unknownTarget: 'ratio',
+          ratioNum: ratio
+        }
+      };
+    }
+
+    function generateCourse2Question() {
+      const scenarios = [
+        { a: 'もとのゴムひも', b: 'のばしたゴムひも', unit: 'cm', bases: [6, 8, 10, 12, 15, 20], ratios: [2, 3, 4, 5, 6] },
+        { a: '短いリボン', b: '長いリボン', unit: 'cm', bases: [7, 9, 12, 14, 15, 18], ratios: [2, 3, 4, 5] },
+        { a: '小さいびん', b: '大きいびん', unit: 'mL', bases: [120, 150, 200, 250, 300], ratios: [2, 3, 4, 5] },
+        { a: 'えんぴつ', b: 'ノート', unit: '円', bases: [40, 50, 60, 70, 80], ratios: [2, 3, 4, 5] },
+        { a: '赤いおりがみ', b: '青いおりがみ', unit: 'まい', bases: [6, 8, 9, 12, 15], ratios: [2, 3, 4, 5, 6] },
+        { a: '小ぶくろのおかし', b: '大ぶくろのおかし', unit: 'g', bases: [25, 30, 40, 50, 60], ratios: [2, 3, 4, 5] }
+      ];
+      const sc = randPick(scenarios);
+      const base = randPick(sc.bases);
+      const ratio = randPick(sc.ratios);
+      const compare = base * ratio;
+
+      return {
+        kind: 'findCompare',
+        badge: '●倍の大きさ（かけ算）',
+        text: `${sc.a}は ${base}${sc.unit} です。${sc.b}は ${sc.a}の ${ratio}倍です。${sc.b}は 何${sc.unit}ですか。`,
+        unit: sc.unit,
+        answer: compare,
+        sampleFormula: `${base} × ${ratio}`,
+        allowedTokenSets: [[base, ratio]],
+        hint: `もとの大きさ（${base}${sc.unit}）の ${ratio}倍だから、かけ算！ ${base} × ${ratio}`,
+        diagram: {
+          mode: 'two',
+          aName: sc.a,
+          aVal: `${base}${sc.unit}`,
+          bName: sc.b,
+          bVal: `□${sc.unit}`,
+          ratioLabel: `× ${ratio}`,
+          unknownTarget: 'b',
+          ratioNum: ratio
+        }
+      };
+    }
+
+    function generateCourse3Question() {
+      const scenarios = [
+        { a: 'Mサイズのポテト', b: 'Lサイズのポテト', unit: 'g', bases: [45, 60, 75, 80, 90, 120], ratios: [2, 3, 4] },
+        { a: '白いテープ', b: '赤いテープ', unit: 'cm', bases: [6, 8, 9, 12, 14, 15], ratios: [2, 3, 4, 5] },
+        { a: '小さい水とう', b: '大きい水とう', unit: 'mL', bases: [150, 200, 250, 300], ratios: [2, 3, 4] },
+        { a: 'きのう走ったきょり', b: 'きょう走ったきょり', unit: 'm', bases: [80, 100, 120, 150, 200], ratios: [2, 3, 4, 5] },
+        { a: '妹のシール', b: '姉のシール', unit: 'まい', bases: [7, 8, 9, 12, 16], ratios: [2, 3, 4, 5] },
+        { a: '1日目のページ', b: '2日目のページ', unit: 'ページ', bases: [8, 10, 12, 15, 18], ratios: [2, 3, 4] }
+      ];
+      const sc = randPick(scenarios);
+      const base = randPick(sc.bases);
+      const ratio = randPick(sc.ratios);
+      const compare = base * ratio;
+
+      return {
+        kind: 'findBase',
+        badge: 'もとの大きさ（わり算）',
+        text: `${sc.b}は ${compare}${sc.unit} で、これは ${sc.a}の ${ratio}倍にあたります。${sc.a}は 何${sc.unit}ですか。`,
+        unit: sc.unit,
+        answer: base,
+        sampleFormula: `${compare} ÷ ${ratio}`,
+        allowedTokenSets: [[compare, ratio]],
+        hint: `□ × ${ratio} ＝ ${compare} だから、もとの大きさはわり算でもどすよ！ ${compare} ÷ ${ratio}`,
+        diagram: {
+          mode: 'two',
+          aName: sc.a,
+          aVal: `□${sc.unit}`,
+          bName: sc.b,
+          bVal: `${compare}${sc.unit}`,
+          ratioLabel: `× ${ratio}`,
+          unknownTarget: 'a',
+          ratioNum: ratio
+        }
+      };
+    }
+
+    function generateCourse4Question() {
+      const subtype = randPick(['three_back', 'three_back', 'three_forward', 'three_ratio']);
+
+      if (subtype === 'three_back') {
+        const scenarios = [
+          { a: '学校', b: 'デパート', c: 'テレビとう', unit: 'm', bases: [8, 10, 12, 15, 20], r1s: [2, 3], r2s: [2, 3, 4] },
+          { a: '赤いリボン', b: '青いリボン', c: '黄のリボン', unit: 'cm', bases: [4, 5, 6, 8, 10], r1s: [2, 3, 4], r2s: [2, 3] },
+          { a: '小カップ', b: '中カップ', c: '大ボトル', unit: 'mL', bases: [50, 60, 80, 100], r1s: [2, 3], r2s: [2, 3, 4] },
+          { a: '小ぶくろ', b: '中ぶくろ', c: '大ぶくろ', unit: 'g', bases: [15, 20, 25, 30], r1s: [2, 3], r2s: [2, 3, 4] }
+        ];
+        const sc = randPick(scenarios);
+        const a = randPick(sc.bases);
+        const r1 = randPick(sc.r1s);
+        const r2 = randPick(sc.r2s);
+        const b = a * r1;
+        const c = b * r2;
+
+        return {
+          kind: 'three_back',
+          badge: '3つの関係（もとを求める）',
+          text: `${sc.c}は ${c}${sc.unit} です。${sc.c}は ${sc.b}の ${r2}倍、${sc.b}は ${sc.a}の ${r1}倍です。${sc.a}は 何${sc.unit}ですか。`,
+          unit: sc.unit,
+          answer: a,
+          sampleFormula: `${c} ÷ ${r2} ÷ ${r1}  または  ${c} ÷ (${r1} × ${r2})`,
+          allowedTokenSets: [[c, r1, r2], [c, r1 * r2]],
+          hint: `順にもどすと「${c} ÷ ${r2} ÷ ${r1}」、まとめて考えると「${c} ÷ (${r1} × ${r2})」だよ！`,
+          diagram: {
+            mode: 'three',
+            aName: sc.a, aVal: `□${sc.unit}`,
+            bName: sc.b, bVal: '？',
+            cName: sc.c, cVal: `${c}${sc.unit}`,
+            r1Label: `× ${r1}`, r2Label: `× ${r2}`,
+            totalRatioLabel: `× (${r1}×${r2})`,
+            unknownTarget: 'a',
+            r1, r2
+          }
+        };
+      }
+
+      if (subtype === 'three_forward') {
+        const scenarios = [
+          { a: '白いテープ', b: '青いテープ', c: '赤いテープ', unit: 'cm', bases: [3, 4, 5, 6, 8], r1s: [2, 3, 4], r2s: [2, 3] },
+          { a: '小ビン', b: '中ビン', c: '大ビン', unit: 'mL', bases: [30, 40, 50, 60], r1s: [2, 3], r2s: [2, 3, 4] },
+          { a: '1組の本', b: '2組の本', c: '3組の本', unit: 'さつ', bases: [4, 5, 6, 7], r1s: [2, 3], r2s: [2, 3, 4] }
+        ];
+        const sc = randPick(scenarios);
+        const a = randPick(sc.bases);
+        const r1 = randPick(sc.r1s);
+        const r2 = randPick(sc.r2s);
+        const c = a * r1 * r2;
+
+        return {
+          kind: 'three_forward',
+          badge: '3つの関係（かけ算）',
+          text: `${sc.a}は ${a}${sc.unit} です。${sc.b}は ${sc.a}の ${r1}倍、${sc.c}は ${sc.b}の ${r2}倍です。${sc.c}は 何${sc.unit}ですか。`,
+          unit: sc.unit,
+          answer: c,
+          sampleFormula: `${a} × ${r1} × ${r2}  または  ${a} × (${r1} × ${r2})`,
+          allowedTokenSets: [[a, r1, r2], [a, r1 * r2]],
+          hint: `順にかけ算すると「${a} × ${r1} × ${r2}」、まとめて「${a} × (${r1} × ${r2})」でもOK！`,
+          diagram: {
+            mode: 'three',
+            aName: sc.a, aVal: `${a}${sc.unit}`,
+            bName: sc.b, bVal: '？',
+            cName: sc.c, cVal: `□${sc.unit}`,
+            r1Label: `× ${r1}`, r2Label: `× ${r2}`,
+            totalRatioLabel: `× (${r1}×${r2})`,
+            unknownTarget: 'c',
+            r1, r2
+          }
+        };
+      }
+
+      // three_ratio: まとめて何倍か
+      const scenarios = [
+        { a: '赤テープ', b: '青テープ', c: '黄テープ' },
+        { a: '小カップ', b: '中カップ', c: '大ボトル' },
+        { a: '学校', b: 'デパート', c: 'タワー' }
+      ];
+      const sc = randPick(scenarios);
+      const r1 = randPick([2, 3, 4, 5]);
+      const r2 = randPick([2, 3, 4, 5]);
+      const totalR = r1 * r2;
+
+      return {
+        kind: 'three_ratio',
+        badge: '3つの関係（まとめて何倍）',
+        text: `${sc.b}は ${sc.a}の ${r1}倍で、${sc.c}は ${sc.b}の ${r2}倍です。${sc.c}は ${sc.a}の 何倍ですか。`,
+        unit: '倍',
+        answer: totalR,
+        sampleFormula: `${r1} × ${r2}`,
+        allowedTokenSets: [[r1, r2]],
+        hint: `${r1}倍の さらに ${r2}倍だから、まとめて「${r1} × ${r2}」倍になるよ！`,
+        diagram: {
+          mode: 'three',
+          aName: sc.a, aVal: '1',
+          bName: sc.b, bVal: `${r1}倍`,
+          cName: sc.c, cVal: '□倍',
+          r1Label: `× ${r1}`, r2Label: `× ${r2}`,
+          totalRatioLabel: '× □',
+          unknownTarget: 'totalRatio',
+          r1, r2
+        }
+      };
+    }
+
+    function generateQuestionForCourse(courseId) {
+      if (courseId === 1) return generateCourse1Question();
+      if (courseId === 2) return generateCourse2Question();
+      if (courseId === 3) return generateCourse3Question();
+      if (courseId === 4) return generateCourse4Question();
+      const pick = randPick([1, 2, 3, 4]);
+      return generateQuestionForCourse(pick);
+    }
+
+    /* ==========================================================================
+       7. テープ図 ＆ 関係図 SVG レンダラー
+       ========================================================================== */
+    function renderTapeDiagram(q) {
+      const area = document.getElementById('play-tape-area');
+      const d = q.diagram;
+
+      if (d.mode === 'two') {
+        const ratio = Math.max(2, Math.min(8, d.ratioNum || 3));
+        const baseWidthPct = Math.max(16, Math.round(100 / ratio));
+        const aIsUnknown = d.unknownTarget === 'a';
+        const bIsUnknown = d.unknownTarget === 'b';
+        const rIsUnknown = d.unknownTarget === 'ratio';
+
+        let segmentsHtml = '';
+        for (let i = 0; i < ratio; i++) {
+          segmentsHtml += `<div class="flex-1 h-full ${i > 0 ? 'border-l border-dashed border-white/70' : ''}"></div>`;
+        }
+
+        area.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="w-28 text-right truncate text-slate-600">${d.aName}</div>
+            <div class="flex-1 flex items-center gap-2">
+              <div class="tape-bar h-6 rounded-lg ${aIsUnknown ? 'bg-orange-400 border-2 border-orange-600' : 'bg-emerald-500'} text-white px-2 flex items-center justify-center shadow-2xs"
+                   style="width: ${baseWidthPct}%; min-width: 72px;">
+                ${d.aVal}
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">1（もと）</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="w-28 text-right truncate text-slate-600">${d.bName}</div>
+            <div class="flex-1 flex items-center gap-2">
+              <div class="tape-bar relative h-6 rounded-lg ${bIsUnknown ? 'bg-orange-400 border-2 border-orange-600' : 'bg-sky-500'} text-white flex items-center justify-center shadow-2xs overflow-hidden"
+                   style="width: 100%;">
+                <div class="absolute inset-0 flex">${segmentsHtml}</div>
+                <span class="relative z-10 px-2 drop-shadow-xs">${d.bVal}</span>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded shrink-0 ${rIsUnknown ? 'bg-orange-100 text-orange-700 border border-orange-300' : 'bg-sky-100 text-sky-800'}">
+                ${rIsUnknown ? '□ 倍' : `${ratio} 倍`}
+              </span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 3要素テープ図
+      const r1 = d.r1 || 2;
+      const r2 = d.r2 || 2;
+      const totalR = r1 * r2;
+      const wA = Math.max(15, Math.round(100 / totalR));
+      const wB = Math.max(36, Math.round((100 * r1) / totalR));
+
+      const aCls = d.unknownTarget === 'a' ? 'bg-orange-400 border-2 border-orange-600' : 'bg-emerald-500';
+      const cCls = (d.unknownTarget === 'c' || d.unknownTarget === 'totalRatio') ? 'bg-orange-400 border-2 border-orange-600' : 'bg-indigo-500';
+
+      area.innerHTML = `
+        <div class="flex items-center gap-2">
+          <div class="w-24 text-right truncate text-slate-600">${d.aName}</div>
+          <div class="flex-1 flex items-center gap-2">
+            <div class="tape-bar h-5 rounded-md ${aCls} text-white px-2 flex items-center justify-center" style="width:${wA}%; min-width:66px;">${d.aVal}</div>
+            <span class="text-[10px] text-emerald-700">もと(1)</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-24 text-right truncate text-slate-600">${d.bName}</div>
+          <div class="flex-1 flex items-center gap-2">
+            <div class="tape-bar h-5 rounded-md bg-sky-500 text-white px-2 flex items-center justify-center" style="width:${wB}%; min-width:96px;">${d.bVal}</div>
+            <span class="text-[10px] text-sky-700">${d.aName}の ${r1}倍</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="w-24 text-right truncate text-slate-600">${d.cName}</div>
+          <div class="flex-1 flex items-center gap-2">
+            <div class="tape-bar h-5 rounded-md ${cCls} text-white px-2 flex items-center justify-center" style="width:100%;">${d.cVal}</div>
+            <span class="text-[10px] text-indigo-700 shrink-0">${d.bName}の ${r2}倍</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRelationSVG(q) {
+      const svg = document.getElementById('play-relation-svg');
+      const d = q.diagram;
+
+      const defs = `
+        <defs>
+          <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284C7" />
+          </marker>
+          <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C" />
+          </marker>
+        </defs>
+      `;
+
+      if (d.mode === 'two') {
+        const aFill = d.unknownTarget === 'a' ? '#FFF7ED' : '#ECFDF5';
+        const aStroke = d.unknownTarget === 'a' ? '#F97316' : '#10B981';
+        const bFill = d.unknownTarget === 'b' ? '#FFF7ED' : '#F0F9FF';
+        const bStroke = d.unknownTarget === 'b' ? '#F97316' : '#0EA5E9';
+        const rIsUnknown = d.unknownTarget === 'ratio';
+        const arrowColor = rIsUnknown ? '#EA580C' : '#0284C7';
+        const marker = rIsUnknown ? 'url(#arrow-orange)' : 'url(#arrow-sky)';
+
+        svg.innerHTML = `
+          ${defs}
+          <!-- 左ボックス（もと） -->
+          <rect x="34" y="48" width="176" height="58" rx="14" fill="${aFill}" stroke="${aStroke}" stroke-width="2.5" />
+          <text x="122" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">${d.aName}（もと）</text>
+          <text x="122" y="94" text-anchor="middle" font-size="18" font-weight="800" fill="${d.unknownTarget === 'a' ? '#EA580C' : '#0F172A'}">${d.aVal}</text>
+
+          <!-- 右ボックス（くらべる） -->
+          <rect x="330" y="48" width="176" height="58" rx="14" fill="${bFill}" stroke="${bStroke}" stroke-width="2.5" />
+          <text x="418" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#475569">${d.bName}</text>
+          <text x="418" y="94" text-anchor="middle" font-size="18" font-weight="800" fill="${d.unknownTarget === 'b' ? '#EA580C' : '#0F172A'}">${d.bVal}</text>
+
+          <!-- 上の矢印 -->
+          <path d="M 185 46 Q 270 6 352 44" fill="none" stroke="${arrowColor}" stroke-width="3" marker-end="${marker}" />
+          <rect x="234" y="10" width="72" height="26" rx="13" fill="${rIsUnknown ? '#FFEDD5' : '#E0F2FE'}" stroke="${arrowColor}" stroke-width="2" />
+          <text x="270" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="${arrowColor}">${d.ratioLabel}</text>
+        `;
+        return;
+      }
+
+      // 3要素関係図
+      const aFill = d.unknownTarget === 'a' ? '#FFF7ED' : '#ECFDF5';
+      const aStroke = d.unknownTarget === 'a' ? '#F97316' : '#10B981';
+      const cFill = (d.unknownTarget === 'c' || d.unknownTarget === 'totalRatio') ? '#FFF7ED' : '#EEF2FF';
+      const cStroke = (d.unknownTarget === 'c' || d.unknownTarget === 'totalRatio') ? '#F97316' : '#6366F1';
+      const showBottomArc = session.assistOn || d.unknownTarget === 'totalRatio';
+      const bottomColor = d.unknownTarget === 'totalRatio' ? '#EA580C' : '#0284C7';
+      const bottomMarker = d.unknownTarget === 'totalRatio' ? 'url(#arrow-orange)' : 'url(#arrow-sky)';
+
+      svg.innerHTML = `
+        ${defs}
+        <!-- A -->
+        <rect x="18" y="42" width="136" height="50" rx="12" fill="${aFill}" stroke="${aStroke}" stroke-width="2.5" />
+        <text x="86" y="61" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">${d.aName}</text>
+        <text x="86" y="82" text-anchor="middle" font-size="16" font-weight="800" fill="${d.unknownTarget === 'a' ? '#EA580C' : '#0F172A'}">${d.aVal}</text>
+
+        <!-- B -->
+        <rect x="202" y="42" width="136" height="50" rx="12" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="2.5" />
+        <text x="270" y="61" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">${d.bName}</text>
+        <text x="270" y="82" text-anchor="middle" font-size="16" font-weight="800" fill="#0F172A">${d.bVal}</text>
+
+        <!-- C -->
+        <rect x="386" y="42" width="136" height="50" rx="12" fill="${cFill}" stroke="${cStroke}" stroke-width="2.5" />
+        <text x="454" y="61" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">${d.cName}</text>
+        <text x="454" y="82" text-anchor="middle" font-size="16" font-weight="800" fill="${(d.unknownTarget === 'c' || d.unknownTarget === 'totalRatio') ? '#EA580C' : '#0F172A'}">${d.cVal}</text>
+
+        <!-- A → B -->
+        <path d="M 118 40 Q 178 8 236 39" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrow-sky)" />
+        <rect x="150" y="6" width="56" height="22" rx="11" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8" />
+        <text x="178" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#0284C7">${d.r1Label}</text>
+
+        <!-- B → C -->
+        <path d="M 304 40 Q 362 8 420 39" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#arrow-sky)" />
+        <rect x="334" y="6" width="56" height="22" rx="11" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.8" />
+        <text x="362" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#0284C7">${d.r2Label}</text>
+
+        <!-- まとめ矢印（下） -->
+        ${showBottomArc ? `
+          <path d="M 96 94 Q 270 124 440 94" fill="none" stroke="${bottomColor}" stroke-width="2.2" stroke-dasharray="5 3" marker-end="${bottomMarker}" />
+          <rect x="226" y="99" width="88" height="21" rx="10" fill="${d.unknownTarget === 'totalRatio' ? '#FFEDD5' : '#E0F2FE'}" stroke="${bottomColor}" stroke-width="1.5" />
+          <text x="270" y="114" text-anchor="middle" font-size="11.5" font-weight="800" fill="${bottomColor}">${d.totalRatioLabel}</text>
+        ` : ''}
+      `;
+    }
+
+    /* ==========================================================================
+       8. 安全な数式パーサー ＆ 立式・答えの判定エンジン
+       ========================================================================== */
+    function evaluateFormula(rawStr) {
+      const str = rawStr.replace(/\s+/g, '');
+      if (!str) return { ok: false, reason: 'empty' };
+
+      // 演算子（× または ÷）が含まれているか必須チェック
+      if (!/[×÷]/.test(str)) {
+        return { ok: false, reason: 'no_operator' };
+      }
+
+      // トークン化
+      const tokens = [];
+      const numberTokens = [];
+      let i = 0;
+      while (i < str.length) {
+        const ch = str[i];
+        if (ch >= '0' && ch <= '9') {
+          let numStr = '';
+          while (i < str.length && str[i] >= '0' && str[i] <= '9') {
+            numStr += str[i];
+            i++;
+          }
+          const numVal = parseInt(numStr, 10);
+          tokens.push({ type: 'num', value: numVal });
+          numberTokens.push(numVal);
+        } else if (ch === '×' || ch === '÷' || ch === '(' || ch === ')') {
+          tokens.push({ type: ch });
+          i++;
+        } else {
+          return { ok: false, reason: 'invalid_char' };
+        }
+      }
+
+      // 再帰下降パーサー
+      let pos = 0;
+      function parseExpr() {
+        let left = parseFactor();
+        if (left === null) return null;
+        while (pos < tokens.length && (tokens[pos].type === '×' || tokens[pos].type === '÷')) {
+          const op = tokens[pos].type;
+          pos++;
+          const right = parseFactor();
+          if (right === null) return null;
+          if (op === '×') {
+            left = left * right;
+          } else {
+            if (right === 0) return null;
+            left = left / right;
+          }
+        }
+        return left;
+      }
+
+      function parseFactor() {
+        if (pos >= tokens.length) return null;
+        const tk = tokens[pos];
+        if (tk.type === 'num') {
+          pos++;
+          return tk.value;
+        }
+        if (tk.type === '(') {
+          pos++;
+          const val = parseExpr();
+          if (val === null || pos >= tokens.length || tokens[pos].type !== ')') return null;
+          pos++;
+          return val;
+        }
+        return null;
+      }
+
+      const result = parseExpr();
+      if (result === null || pos !== tokens.length || !Number.isFinite(result)) {
+        return { ok: false, reason: 'syntax' };
+      }
+
+      return { ok: true, value: result, numberTokens };
+    }
+
+    function arraysEqualSorted(a, b) {
+      if (a.length !== b.length) return false;
+      const sa = [...a].sort((x, y) => x - y);
+      const sb = [...b].sort((x, y) => x - y);
+      return sa.every((v, idx) => v === sb[idx]);
+    }
+
+    function checkFormulaValidity(formulaStr, question) {
+      const parsed = evaluateFormula(formulaStr);
+      if (!parsed.ok) return { valid: false, reason: parsed.reason };
+
+      const matchesValue = Math.abs(parsed.value - question.answer) < 1e-9;
+      if (!matchesValue) return { valid: false, reason: 'wrong_value' };
+
+      const matchesNumbers = question.allowedTokenSets.some(set => arraysEqualSorted(parsed.numberTokens, set));
+      if (!matchesNumbers) return { valid: false, reason: 'wrong_numbers' };
+
+      return { valid: true };
+    }
+
+    /* ==========================================================================
+       9. 学習セッション管理 ＆ 画面遷移
+       ========================================================================== */
+    const session = {
+      courseId: 1,
+      targetCount: 5,
+      bonusCandies: 1,
+      solvedCount: 0,
+      currentIndex: 0,
+      currentQuestion: null,
+      formulaInput: '',
+      answerInput: '',
+      activeField: 'formula', // 'formula' | 'answer'
+      isAnswered: false,
+      assistOn: true,
+      pendingModalCourseId: 1
+    };
+
+    function showScreen(screenId) {
+      ['screen-home', 'screen-play', 'screen-result'].forEach(id => {
+        const el = document.getElementById(id);
+        if (id === screenId) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+      scheduleFitScreen();
+    }
+
+    function openQuestionCountModal(courseId) {
+      SoundFX.click();
+      session.pendingModalCourseId = courseId;
+      const course = COURSES.find(c => c.id === courseId);
+      const st = getCourseStats(courseId);
+      const modalJarEl = document.getElementById('modal-course-jar');
+      if (modalJarEl) {
+        modalJarEl.innerHTML = renderKonpeitoJarSVG(st.inJar, course.candyPalette, false);
+      }
+      document.getElementById('modal-course-subtitle').textContent = `コース${course.id}：${course.title}`;
+      document.getElementById('modal-question-count').classList.remove('hidden');
+    }
+
+    function closeQuestionCountModal() {
+      SoundFX.click();
+      document.getElementById('modal-question-count').classList.add('hidden');
+    }
+
+    function startCourseSession(targetCount, bonusCandies) {
+      SoundFX.click();
+      document.getElementById('modal-question-count').classList.add('hidden');
+
+      session.courseId = session.pendingModalCourseId;
+      session.targetCount = targetCount;
+      session.bonusCandies = bonusCandies;
+      session.solvedCount = 0;
+      session.currentIndex = 0;
+      session.isAnswered = false;
+
+      const course = COURSES.find(c => c.id === session.courseId);
+      const badge = document.getElementById('play-course-badge');
+      badge.textContent = `コース ${course.id}`;
+      badge.className = `px-2.5 py-0.5 rounded-lg text-white font-extrabold text-xs ${course.bandColor}`;
+      document.getElementById('play-course-title').textContent = course.title;
+
+      updatePlayJarUI(false);
+      showScreen('screen-play');
+      loadNextQuestion();
+    }
+
+    function retrySession() {
+      SoundFX.click();
+      session.pendingModalCourseId = session.courseId;
+      startCourseSession(session.targetCount, session.bonusCandies);
+    }
+
+    function backToHome() {
+      SoundFX.click();
+      renderHomeScreen();
+      showScreen('screen-home');
+    }
+
+    function openQuitConfirmModal() {
+      SoundFX.click();
+      document.getElementById('modal-quit-confirm').classList.remove('hidden');
+    }
+
+    function closeQuitConfirmModal() {
+      SoundFX.click();
+      document.getElementById('modal-quit-confirm').classList.add('hidden');
+    }
+
+    function confirmQuitToHome() {
+      document.getElementById('modal-quit-confirm').classList.add('hidden');
+      backToHome();
+    }
+
+    function toggleAssistMode() {
+      SoundFX.click();
+      session.assistOn = !session.assistOn;
+      const btn = document.getElementById('play-assist-btn');
+      const label = document.getElementById('play-assist-label');
+      const hintBox = document.getElementById('play-assist-hint-box');
+
+      if (session.assistOn) {
+        label.textContent = 'ヒント あり';
+        btn.className = 'px-3 py-1 rounded-xl bg-amber-300 hover:bg-amber-400 border border-amber-500 text-slate-900 font-extrabold text-xs btn-3d';
+        hintBox.classList.remove('hidden');
+      } else {
+        label.textContent = 'ヒント なし';
+        btn.className = 'px-3 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 border border-slate-400 text-slate-700 font-extrabold text-xs btn-3d';
+        hintBox.classList.add('hidden');
+      }
+
+      if (session.currentQuestion) {
+        renderRelationSVG(session.currentQuestion);
+      }
+      scheduleFitScreen();
+    }
+
+    function updatePlayJarUI(animateDrop = false) {
+      const course = COURSES.find(c => c.id === session.courseId);
+      const st = getCourseStats(session.courseId);
+
+      // ちょうど満タン(10粒)になった瞬間も落下アニメーションが見えるように10粒表示にする
+      const visualCount = (animateDrop && st.inJar === 0 && st.total > 0) ? CANDIES_PER_JAR : st.inJar;
+
+      document.getElementById('play-progress-text').textContent = `${session.solvedCount} / ${session.targetCount}`;
+      document.getElementById('play-jar-icon').innerHTML = renderKonpeitoJarSVG(visualCount, course.candyPalette, animateDrop);
+      document.getElementById('play-jar-next-text').textContent = `${st.inJar} / ${CANDIES_PER_JAR} 粒`;
+      document.getElementById('play-jar-full-badge').textContent = `まんたん ${st.fullJars}本`;
+      document.getElementById('play-jar-bar').style.width = `${(st.inJar / CANDIES_PER_JAR) * 100}%`;
+
+      const remainEl = document.getElementById('play-jar-remain-text');
+      if (remainEl) {
+        remainEl.innerHTML = `あと <span class="text-amber-600 font-extrabold">${st.remaining}</span> 粒で ビンが まんたん！`;
+      }
+
+      if (animateDrop) {
+        const jarStage = document.getElementById('play-jar-stage');
+        if (jarStage) {
+          jarStage.classList.remove('animate-jar-bounce');
+          void jarStage.offsetWidth;
+          jarStage.classList.add('animate-jar-bounce');
+        }
+        const sparkle = document.getElementById('play-jar-sparkle');
+        if (sparkle) {
+          sparkle.classList.remove('hidden', 'animate-sparkle-float');
+          void sparkle.offsetWidth;
+          sparkle.classList.add('animate-sparkle-float');
+        }
+      }
+    }
+
+    function updateStepPills() {
+      const p1 = document.getElementById('step-pill-1');
+      const p2 = document.getElementById('step-pill-2');
+      const p3 = document.getElementById('step-pill-3');
+
+      const activeCls = 'px-2.5 py-0.5 rounded-full bg-[#00A3AF] text-white transition';
+      const doneCls = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 transition';
+      const idleCls = 'px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-500 transition';
+
+      if (session.isAnswered) {
+        p1.className = doneCls;
+        p2.className = doneCls;
+        p3.className = doneCls;
+      } else if (session.activeField === 'answer') {
+        p1.className = doneCls;
+        p2.className = session.formulaInput ? doneCls : idleCls;
+        p3.className = activeCls;
+      } else {
+        p1.className = doneCls;
+        p2.className = activeCls;
+        p3.className = idleCls;
+      }
+    }
+
+    function setActiveField(field) {
+      if (session.isAnswered) return;
+      session.activeField = field;
+
+      const fBox = document.getElementById('formula-box');
+      const aBox = document.getElementById('answer-box');
+      const fBadge = document.getElementById('formula-active-badge');
+      const aBadge = document.getElementById('answer-active-badge');
+
+      const activeStyle = 'cursor-pointer rounded-xl bg-teal-50/80 border-2 border-[#00A3AF] ring-2 ring-teal-200 px-3.5 py-2 transition';
+      const idleStyle = 'cursor-pointer rounded-xl bg-slate-50 border-2 border-slate-200 hover:border-teal-300 px-3.5 py-2 transition';
+
+      if (field === 'formula') {
+        fBox.className = activeStyle;
+        aBox.className = idleStyle;
+        fBadge.classList.remove('hidden');
+        aBadge.classList.add('hidden');
+      } else {
+        fBox.className = idleStyle;
+        aBox.className = activeStyle;
+        fBadge.classList.add('hidden');
+        aBadge.classList.remove('hidden');
+      }
+      updateStepPills();
+    }
+
+    function renderInputs() {
+      const fDisp = document.getElementById('formula-display');
+      const aDisp = document.getElementById('answer-display');
+
+      if (session.formulaInput) {
+        // 演算子の前後に見やすいスペースを入れて表示
+        const pretty = session.formulaInput.replace(/([×÷])/g, ' $1 ');
+        fDisp.textContent = pretty;
+        fDisp.className = 'text-2xl font-extrabold text-slate-800 tracking-wider break-all text-right';
+      } else {
+        fDisp.textContent = '例：12 ÷ 3';
+        fDisp.className = 'text-2xl font-extrabold text-slate-300 tracking-wider break-all text-right';
+      }
+
+      if (session.answerInput) {
+        aDisp.textContent = session.answerInput;
+        aDisp.className = 'text-2xl font-extrabold text-slate-800 tracking-wider min-w-[48px] text-right';
+      } else {
+        aDisp.textContent = '？';
+        aDisp.className = 'text-2xl font-extrabold text-slate-300 tracking-wider min-w-[48px] text-right';
+      }
+    }
+
+    function loadNextQuestion() {
+      session.currentIndex++;
+      session.isAnswered = false;
+      session.formulaInput = '';
+      session.answerInput = '';
+      session.currentQuestion = generateQuestionForCourse(session.courseId);
+
+      const q = session.currentQuestion;
+      document.getElementById('play-q-number').textContent = `第 ${session.currentIndex} 問`;
+      document.getElementById('play-q-badge').textContent = q.badge;
+      document.getElementById('play-question-text').textContent = q.text;
+      document.getElementById('answer-unit').textContent = q.unit;
+      document.getElementById('play-assist-hint-text').textContent = q.hint;
+
+      const hintBox = document.getElementById('play-assist-hint-box');
+      if (session.assistOn) hintBox.classList.remove('hidden');
+      else hintBox.classList.add('hidden');
+
+      renderTapeDiagram(q);
+      renderRelationSVG(q);
+
+      document.getElementById('check-btn').classList.remove('hidden');
+      document.getElementById('next-btn').classList.add('hidden');
+      document.getElementById('play-candy-popup').classList.add('hidden');
+
+      setFeedback('「しき」と「こたえ」を入れて「こたえあわせ！」を押そう！', 'neutral');
+      setActiveField('formula');
+      renderInputs();
+      scheduleFitScreen();
+    }
+
+    /* ==========================================================================
+       10. テンキー ＆ キーボード操作
+       ========================================================================== */
+    function inputKey(digit) {
+      if (session.isAnswered) return;
+      SoundFX.click();
+
+      if (session.activeField === 'formula') {
+        if (session.formulaInput.length >= 20) return;
+        session.formulaInput += digit;
+      } else {
+        if (session.answerInput.length >= 7) return;
+        if (session.answerInput === '0') session.answerInput = digit;
+        else session.answerInput += digit;
+      }
+      renderInputs();
+    }
+
+    function inputOp(op) {
+      if (session.isAnswered) return;
+      SoundFX.click();
+
+      // こたえ欄にフォーカス中に演算子を押したら自動的にしき欄へ移動
+      if (session.activeField !== 'formula') {
+        setActiveField('formula');
+      }
+      if (session.formulaInput.length >= 20) return;
+
+      const last = session.formulaInput.slice(-1);
+      if ((op === '×' || op === '÷') && (!session.formulaInput || last === '×' || last === '÷' || last === '(')) {
+        return;
+      }
+      session.formulaInput += op;
+      renderInputs();
+    }
+
+    function inputClear() {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      if (session.activeField === 'formula') session.formulaInput = '';
+      else session.answerInput = '';
+      renderInputs();
+    }
+
+    function inputBackspace() {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      if (session.activeField === 'formula') {
+        session.formulaInput = session.formulaInput.slice(0, -1);
+      } else {
+        session.answerInput = session.answerInput.slice(0, -1);
+      }
+      renderInputs();
+    }
+
+    function moveToAnswerField() {
+      if (session.isAnswered) return;
+      SoundFX.click();
+      setActiveField(session.activeField === 'formula' ? 'answer' : 'formula');
+    }
+
+    /* ==========================================================================
+       11. こたえあわせ ＆ 報酬・満タンモーダル・リザルト
+       ========================================================================== */
+    function setFeedback(msg, tone) {
+      const el = document.getElementById('play-feedback');
+      el.textContent = msg;
+      if (tone === 'success') {
+        el.className = 'min-h-[56px] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-emerald-50 text-emerald-800 border-2 border-emerald-300 leading-snug';
+      } else if (tone === 'error') {
+        el.className = 'min-h-[56px] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-rose-50 text-rose-700 border-2 border-rose-300 leading-snug';
+      } else if (tone === 'warn') {
+        el.className = 'min-h-[56px] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-amber-50 text-amber-800 border-2 border-amber-300 leading-snug';
+      } else {
+        el.className = 'min-h-[56px] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center justify-center text-center bg-slate-50 text-slate-600 border border-slate-200 leading-snug';
+      }
+    }
+
+    function triggerShake(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove('animate-shake');
+      void el.offsetWidth;
+      el.classList.add('animate-shake');
+    }
+
+    function submitAnswer() {
+      if (session.isAnswered) return;
+      const q = session.currentQuestion;
+
+      if (!session.formulaInput.trim()) {
+        SoundFX.wrong();
+        setActiveField('formula');
+        triggerShake('formula-box');
+        setFeedback('まずは「しき」を入力してね！（× や ÷ をつかうよ）', 'warn');
+        return;
+      }
+
+      if (!session.answerInput.trim()) {
+        SoundFX.wrong();
+        setActiveField('answer');
+        triggerShake('answer-box');
+        setFeedback('「こたえ」の 整数も 入力してね！', 'warn');
+        return;
+      }
+
+      const formulaCheck = checkFormulaValidity(session.formulaInput, q);
+      const userAnswerNum = parseInt(session.answerInput, 10);
+      const answerOk = userAnswerNum === q.answer;
+
+      // パターン1：しき・こたえ どちらも正解！
+      if (formulaCheck.valid && answerOk) {
+        session.isAnswered = true;
+        session.solvedCount++;
+
+        SoundFX.correct();
+        const becameFull = addCandiesToCourse(session.courseId, 1);
+        updatePlayJarUI(true);
+        updateStepPills();
+
+        const popup = document.getElementById('play-candy-popup');
+        popup.classList.remove('hidden');
+
+        setFeedback(`大せいかい！ しき も こたえ（${q.answer}${q.unit}）も ばっちり！`, 'success');
+
+        document.getElementById('check-btn').classList.add('hidden');
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.classList.remove('hidden');
+        nextBtn.innerHTML = session.solvedCount >= session.targetCount
+          ? 'けっかを見る <i class="fa-solid fa-trophy ml-1"></i>'
+          : 'つぎの問題へ <i class="fa-solid fa-arrow-right ml-1"></i>';
+
+        if (becameFull) {
+          setTimeout(() => openJarFullModal(session.courseId), 380);
+        }
+        return;
+      }
+
+      // パターン2：しきOK・こたえNG
+      if (formulaCheck.valid && !answerOk) {
+        SoundFX.wrong();
+        setActiveField('answer');
+        triggerShake('answer-box');
+        setFeedback('しきは ばっちり！ もういちど 計算して「こたえ」を なおしてみよう。', 'warn');
+        return;
+      }
+
+      // パターン3：しきNG・こたえOK
+      if (!formulaCheck.valid && answerOk) {
+        SoundFX.wrong();
+        setActiveField('formula');
+        triggerShake('formula-box');
+        if (formulaCheck.reason === 'no_operator') {
+          setFeedback('こたえは 合っているよ！「しき」には × や ÷ を いれて 立式しよう。', 'warn');
+        } else {
+          setFeedback('こたえは 合っているよ！ 問題の数をつかって「しき」を みなおしてみよう。', 'warn');
+        }
+        return;
+      }
+
+      // パターン4：どちらもNG
+      SoundFX.wrong();
+      triggerShake('formula-box');
+      triggerShake('answer-box');
+      setFeedback(`おしい！ 関係図を見て、かけ算か わり算か もういちど 考えてみよう！`, 'error');
+    }
+
+    function openJarFullModal(courseId) {
+      SoundFX.fanfare();
+      const course = COURSES.find(c => c.id === courseId);
+      const st = getCourseStats(courseId);
+      document.getElementById('jar-full-visual').innerHTML = renderKonpeitoJarSVG(CANDIES_PER_JAR, course.candyPalette, false);
+      document.getElementById('jar-full-desc').textContent =
+        `コース${course.id}の こんぺいとうビンが ${st.fullJars}本 まんたんになったよ！（Lv.${st.fullJars}）`;
+      document.getElementById('modal-jar-full').classList.remove('hidden');
+    }
+
+    function closeJarFullModal() {
+      SoundFX.click();
+      document.getElementById('modal-jar-full').classList.add('hidden');
+    }
+
+    function goNextQuestion() {
+      SoundFX.click();
+      if (session.solvedCount >= session.targetCount) {
+        finishSession();
+      } else {
+        loadNextQuestion();
+      }
+    }
+
+    function finishSession() {
+      let becameFullFromBonus = false;
+      if (session.bonusCandies > 0) {
+        becameFullFromBonus = addCandiesToCourse(session.courseId, session.bonusCandies);
+      }
+
+      SoundFX.fanfare();
+      const course = COURSES.find(c => c.id === session.courseId);
+      const st = getCourseStats(session.courseId);
+
+      document.getElementById('result-title').textContent = `コース${course.id} クリア！`;
+      document.getElementById('result-jar-visual').innerHTML = renderKonpeitoJarSVG(
+        st.inJar === 0 && st.total > 0 ? CANDIES_PER_JAR : st.inJar,
+        course.candyPalette,
+        false
+      );
+      document.getElementById('result-jar-status').textContent =
+        `こんぺいとう ${st.inJar} / ${CANDIES_PER_JAR} 粒（Lv.${st.fullJars}）`;
+      document.getElementById('result-jar-bar').style.width = `${(st.inJar / CANDIES_PER_JAR) * 100}%`;
+      document.getElementById('result-solved-count').textContent = `${session.solvedCount}問`;
+      document.getElementById('result-bonus-candies').textContent =
+        session.bonusCandies > 0 ? `+${session.bonusCandies}粒` : 'なし';
+
+      showScreen('screen-result');
+
+      if (becameFullFromBonus) {
+        setTimeout(() => openJarFullModal(session.courseId), 350);
+      }
+    }
+
+    /* ==========================================================================
+       12. PCキーボード入力サポート ＆ 初期化
+       ========================================================================== */
+    document.addEventListener('keydown', (e) => {
+      const playVisible = !document.getElementById('screen-play').classList.contains('hidden');
+      if (!playVisible) return;
+
+      // モーダルが開いているときは無視
+      if (
+        !document.getElementById('modal-quit-confirm').classList.contains('hidden') ||
+        !document.getElementById('modal-jar-full').classList.contains('hidden')
+      ) {
+        return;
+      }
+
+      if (e.key >= '0' && e.key <= '9') {
+        e.preventDefault();
+        inputKey(e.key);
+      } else if (e.key === '*' || e.key === 'x' || e.key === 'X') {
+        e.preventDefault();
+        inputOp('×');
+      } else if (e.key === '/') {
+        e.preventDefault();
+        inputOp('÷');
+      } else if (e.key === '(' || e.key === ')') {
+        e.preventDefault();
+        inputOp(e.key);
+      } else if (e.key === '=' || e.key === 'Tab') {
+        e.preventDefault();
+        moveToAnswerField();
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        inputBackspace();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        inputClear();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (session.isAnswered) {
+          goNextQuestion();
+        } else if (session.activeField === 'formula' && session.formulaInput && !session.answerInput) {
+          setActiveField('answer');
+        } else {
+          submitAnswer();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSaveData();
+      renderHomeScreen();
+      showScreen('screen-home');
+    });
+  </script>
+</body>
+</html>
